@@ -16,6 +16,7 @@ Design reference: `docs/design.md` — read it before suggesting architectural c
 
 ## Architecture rules
 - Backend is a modular monolith (Spring Modulith): modules talk through public APIs or events, never internal classes.
+- Backend module conventions (package layout, public API vs `internal`): see "Backend modules" in `docs/design.md`.
 - The mobile app reads from its local database first; the API is for sync.
 - No secrets in the mobile app or in the repository.
 

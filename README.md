@@ -14,6 +14,10 @@ The project is just starting: no code has been written yet. The first milestone 
 
 Progress is tracked in the [milestones](../../milestones) and [issues](../../issues).
 
+## Tech stack
+
+- **Backend** (`backend/`): Java 25, Spring Boot, Spring Modulith, built with Gradle (Kotlin DSL)
+
 ## Git conventions
 
 ### Branches

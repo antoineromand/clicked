@@ -104,6 +104,31 @@ The backend is a modular monolith: a single Spring Boot application and a single
 
 **Planned modules:** identity, cards, log, sharing (public page, vCard), emails, sync; then wallet (V2) and events (V3). Each module hides its internals and publishes events ("card updated", "card shared"). Emails and wallet are the first candidates for extraction into a service, as an exercise once V1 has shipped.
 
+## Backend modules
+
+Each module is a direct sub-package of `org.antoineromand.clicked`, named after its domain (`identity`, `cards`, `log`…). Spring Modulith verifies the boundaries in a test.
+
+```
+org.antoineromand.clicked
+├── ClickedApplication.java
+└── identity
+    ├── package-info.java        module description
+    ├── IdentityService.java     public API, called by other modules
+    ├── UserRegistered.java      public event
+    └── internal
+        ├── web                  REST controllers
+        ├── domain               entities and business logic
+        └── persistence          repositories
+```
+
+- **Public API at the module root:** services other modules may call, the records they exchange, and the events the module publishes. Keep it small.
+- **Everything else in `internal`:** controllers, JPA entities, repositories, mappers. No other module may use it; the Modulith test fails if one does.
+- **Modules talk through the public API or events.** Prefer events when the caller doesn't need an answer. Events are immutable records named in the past tense (`CardUpdated`).
+- **Each module owns its data.** Its entities are never exposed; other modules refer to them by ID only. No database joins across modules.
+- **No shared "utils" module.** Code needed by two modules lives in the one that owns the concept, and is exposed through its API.
+- **Each module has a `package-info.java`** with a Javadoc describing its responsibility.
+- **Module tests** use `@ApplicationModuleTest` and sit in the module's package.
+
 ## Architecture
 
 A single Spring Boot server hosts both the app's API and the cards' public pages. The recipient only needs a browser.
@@ -138,7 +163,7 @@ These are defaults, open to change.
 | Topic | Choice | Why |
 | --- | --- | --- |
 | Database | PostgreSQL | Standard with Spring, free, enough for every version |
-| Backend | Spring Boot with Java 21, Spring Modulith and Spring Security; the server verifies the Google sign-in token, then issues its own token to the app | No passwords to store; Apple will be added the same way |
+| Backend | Spring Boot with Java 25, Spring Modulith and Spring Security; the server verifies the Google sign-in token, then issues its own token to the app | No passwords to store; Apple will be added the same way |
 | App local database | SQLite through `drift` | Typed queries and migrations, well suited to offline use |
 | Sync | Every change is written locally first and queued. When the network is back, the app sends the queue, then asks the server what changed since its last sync. On conflict, the most recent change wins | A user's data is only changed by that user; conflicts only come from their own devices and stay rare |
 | Card rendering | A single rendering engine, in the Flutter app. On every change, the app also produces an image of the card and uploads it | The same image serves the Google Wallet pass, the public page and email previews, without writing a second renderer for the web |
