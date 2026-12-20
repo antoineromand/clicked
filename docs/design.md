@@ -138,7 +138,7 @@ These are defaults, open to change.
 | Topic | Choice | Why |
 | --- | --- | --- |
 | Database | PostgreSQL | Standard with Spring, free, enough for every version |
-| Backend | Spring Boot with Java 21, Spring Modulith and Spring Security; the server verifies the Google sign-in token, then issues its own token to the app | No passwords to store; Apple will be added the same way |
+| Backend | Spring Boot with Java 25, Spring Modulith and Spring Security; the server verifies the Google sign-in token, then issues its own token to the app | No passwords to store; Apple will be added the same way |
 | App local database | SQLite through `drift` | Typed queries and migrations, well suited to offline use |
 | Sync | Every change is written locally first and queued. When the network is back, the app sends the queue, then asks the server what changed since its last sync. On conflict, the most recent change wins | A user's data is only changed by that user; conflicts only come from their own devices and stay rare |
 | Card rendering | A single rendering engine, in the Flutter app. On every change, the app also produces an image of the card and uploads it | The same image serves the Google Wallet pass, the public page and email previews, without writing a second renderer for the web |
